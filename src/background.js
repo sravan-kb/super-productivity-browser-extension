@@ -51,7 +51,7 @@ chrome.runtime.onInstalled.addListener(() => {
     chrome.contextMenus.create({
       id: MENU_ID,
       title: "Add to Super Productivity",
-      contexts: ["page", "link", "selection"]
+      contexts: ["selection"]
     }, () => {
       // Reading lastError keeps a failed recreate from being reported as unchecked.
       chrome.runtime.lastError;
