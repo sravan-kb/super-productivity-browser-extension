@@ -2,6 +2,9 @@
 
 An unofficial browser extension for Chrome and Firefox that adds the current tab to your Super Productivity task list in one click.
 
+- [Chrome Web Store](https://chromewebstore.google.com/detail/web-clipper-for-super-pro/diefcoheenjcejcbkihjnlefkfhidlcp) for Chrome, Brave, Edge, and other Chromium-based browsers.
+- [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/web-clipper-super-productivity/) for Firefox.
+
 ## What it does
 
 Adds the current tab as a task in the Super Productivity app. The task gets the page title, the page URL in its notes, and optionally the text you selected. You can choose a project and tags before saving.
@@ -81,10 +84,6 @@ manifests/           chrome.json and firefox.json
 scripts/build.mjs    copies src/ into dist/chrome and dist/firefox
 dist/                generated packages (not committed)
 ```
-
-## Known limits
-
-If a Super Productivity update changes its local API, the extension may need an update. Please open a GitHub issue.
 
 ## Problems
 
