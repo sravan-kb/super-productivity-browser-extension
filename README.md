@@ -50,7 +50,7 @@ If **Test connection** fails, check that the app is running and the local REST A
 ## How to use
 
 - **Popup:** Click the toolbar icon, optionally change the title, project, or tags, then click **Add to Super Productivity**.
-- **Right-click menu:** Select text on a page, right-click the selection, and choose **Add to Super Productivity**.
+- **Right-click menu:** Select text on a page first, then right-click the selection and choose **Add to Super Productivity**. The menu option appears only when text is selected, and it saves the task directly to **Inbox** without opening the popup.
 
 The popup opens with your last used project selected, starting with **Inbox**. Recently used tags appear first in the tag picker, and tags are never preselected.
 
