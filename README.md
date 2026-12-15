@@ -49,24 +49,18 @@ If **Test connection** fails, check that the app is running and the local REST A
 
 ## How to use
 
-- **Popup:** Click the toolbar icon, adjust the title if you like, optionally pick a project or tags, then click **Add to Super Productivity**. The popup opens with the project from your last successfully added task selected; if that project is no longer available, it falls back to **Inbox**.
+- **Popup:** Click the toolbar icon, optionally change the title, project, or tags, then click **Add to Super Productivity**.
 - **Right-click menu:** Select text on a page, right-click the selection, and choose **Add to Super Productivity**.
-- **Keyboard shortcut:** Press `Ctrl+Shift+Y` to open the popup.
 
-Tags are never preselected. Recently used tags appear first in the tag picker, ahead of the other tags.
+The popup opens with your last used project selected, starting with **Inbox**. Recently used tags appear first in the tag picker, and tags are never preselected.
 
-While a task is being saved, the popup button reads **Adding...** and the Options test button reads **Testing...**.
+## What gets saved
 
-## What goes into the task
+- The page title becomes the task title, and the page URL goes in the notes.
+- In the popup, you can use the selected text as the title instead, or add it to the notes.
+- From the right-click menu, the selected text becomes the task title.
 
-| How you add it | Task title | Notes |
-|---|---|---|
-| Popup, **Page title** source, no selected text | the page title (editable) | the page URL |
-| Popup, **Page title** source, text in **Selected text** | the page title (editable) | the page URL, then that text quoted line by line with `>` |
-| Popup, **Selected text** source | the selected text (editable) | the page URL |
-| Right-click on selected text | the selected text | the page URL |
-
-The page title and selected text are only ever sent to the app on your own computer.
+Only the task title, page URL, and selected text are sent to the app on your computer.
 
 ## Why the extension changes a request header
 
