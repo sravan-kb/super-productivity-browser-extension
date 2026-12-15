@@ -10,10 +10,15 @@ const tagChips = document.getElementById("tagChips");
 const submitButton = document.getElementById("submit");
 const statusOutput = document.getElementById("status");
 
+// Mirrors INBOX_PROJECT_ID in background.js so the default project is explicit.
+const INBOX_PROJECT_ID = "INBOX_PROJECT";
+const RECENT_TAG_LIMIT = 12;
+
 let pageTitle = "";
 let pageUrl = "";
 let activeTabId;
 let allTags = [];
+let recentTagIds = [];
 const selectedTagIds = new Set();
 let visibleTags = [];
 let activeTagIndex = -1;
@@ -76,21 +81,55 @@ async function initialize() {
     selectionChoice.disabled = true;
   }
 
-  const [projects] = await Promise.all([
+  const [projects, remembered] = await Promise.all([
     sendMessage({ type: "GET_PROJECTS" }).catch((error) => ({ ok: false, error })),
+    loadRememberedChoices(),
     loadTags()
   ]);
+
+  recentTagIds = remembered.recentTagIds;
+  if (!tagList.hidden) buildTagOptions();
 
   if (!projects?.ok) {
     showError(formatError(projects?.error));
     return;
   }
   fillProjects(projects.data);
+  restoreProject(remembered.lastProjectId);
+}
+
+async function loadRememberedChoices() {
+  try {
+    const stored = await chrome.storage.local.get(["lastProjectId", "recentTagIds"]);
+    return {
+      lastProjectId: typeof stored.lastProjectId === "string" ? stored.lastProjectId : "",
+      recentTagIds: cleanRecentTagIds(stored.recentTagIds)
+    };
+  } catch {
+    return { lastProjectId: "", recentTagIds: [] };
+  }
+}
+
+function cleanRecentTagIds(value) {
+  const result = [];
+  if (!Array.isArray(value)) return result;
+  for (const id of value) {
+    if (typeof id === "string" && id && !result.includes(id)) result.push(id);
+    if (result.length >= RECENT_TAG_LIMIT) break;
+  }
+  return result;
+}
+
+function restoreProject(projectId) {
+  const exists = Boolean(projectId) &&
+    [...projectSelect.options].some((option) => option.value === projectId);
+  projectSelect.value = exists ? projectId : INBOX_PROJECT_ID;
 }
 
 function fillProjects(projects) {
   const visible = (Array.isArray(projects) ? projects : [])
-    .filter((project) => project && !project.isArchived && !project.isHiddenFromMenu && !project.isDone);
+    .filter((project) => project && project.id !== INBOX_PROJECT_ID &&
+      !project.isArchived && !project.isHiddenFromMenu && !project.isDone);
 
   for (const project of visible) {
     const option = document.createElement("option");
@@ -155,9 +194,10 @@ function buildTagOptions() {
     return;
   }
 
-  visibleTags = allTags
+  const lowerQuery = query.toLowerCase();
+  visibleTags = tagsInRecentOrder(allTags)
     .filter((tag) => !selectedTagIds.has(tag.id))
-    .filter((tag) => !query || tagTitle(tag).toLowerCase().includes(query.toLowerCase()))
+    .filter((tag) => !lowerQuery || tagTitle(tag).toLowerCase().includes(lowerQuery))
     .slice(0, 6);
 
   if (activeTagIndex >= visibleTags.length) activeTagIndex = visibleTags.length - 1;
@@ -264,6 +304,15 @@ function renderChips() {
   }
 }
 
+function tagsInRecentOrder(tags) {
+  const rank = new Map(recentTagIds.map((id, index) => [id, index]));
+  return [...tags].sort((a, b) => {
+    const aRank = rank.has(a.id) ? rank.get(a.id) : Number.POSITIVE_INFINITY;
+    const bRank = rank.has(b.id) ? rank.get(b.id) : Number.POSITIVE_INFINITY;
+    return aRank === bRank ? 0 : aRank - bRank;
+  });
+}
+
 function tagTitle(tag) {
   return tag.title || tag.id;
 }
@@ -285,6 +334,7 @@ async function submitTask() {
 
   setBusy(true);
   statusOutput.textContent = "";
+  const projectId = projectSelect.value || INBOX_PROJECT_ID;
   const tagIds = [...selectedTagIds];
   try {
     const result = await sendMessage({
@@ -294,17 +344,31 @@ async function submitTask() {
         title,
         url: pageUrl,
         selectedText: selectionChoice.checked ? "" : selectionInput.value.trim(),
-        projectId: projectSelect.value,
+        projectId,
         tagIds
       }
     });
     if (!result.ok) throw result.error;
+    await rememberUsedChoices(projectId, tagIds);
     statusOutput.textContent = "Task added to Super Productivity.";
     statusOutput.style.color = "var(--ok)";
   } catch (error) {
     showError(formatError(error));
   } finally {
     setBusy(false);
+  }
+}
+
+async function rememberUsedChoices(projectId, tagIds) {
+  const nextRecentTagIds = cleanRecentTagIds([...tagIds, ...recentTagIds]);
+  try {
+    await chrome.storage.local.set({
+      lastProjectId: projectId,
+      recentTagIds: nextRecentTagIds
+    });
+    recentTagIds = nextRecentTagIds;
+  } catch {
+    // Remembering choices is optional; the task has already been created.
   }
 }
 

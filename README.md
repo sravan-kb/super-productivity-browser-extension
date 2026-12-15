@@ -49,9 +49,11 @@ If **Test connection** fails, check that the app is running and the local REST A
 
 ## How to use
 
-- **Popup:** Click the toolbar icon, adjust the title if you like, optionally pick a project or tags, then click **Add to Super Productivity**.
-- **Right-click menu:** Right-click a page, a link, or some selected text and choose **Add to Super Productivity**.
+- **Popup:** Click the toolbar icon, adjust the title if you like, optionally pick a project or tags, then click **Add to Super Productivity**. The popup opens with the project from your last successfully added task selected; if that project is no longer available, it falls back to **Inbox**.
+- **Right-click menu:** Select text on a page, right-click the selection, and choose **Add to Super Productivity**.
 - **Keyboard shortcut:** Press `Ctrl+Shift+Y` to open the popup.
+
+Tags are never preselected. Recently used tags appear first in the tag picker, ahead of the other tags.
 
 While a task is being saved, the popup button reads **Adding...** and the Options test button reads **Testing...**.
 
@@ -62,8 +64,7 @@ While a task is being saved, the popup button reads **Adding...** and the Option
 | Popup, **Page title** source, no selected text | the page title (editable) | the page URL |
 | Popup, **Page title** source, text in **Selected text** | the page title (editable) | the page URL, then that text quoted line by line with `>` |
 | Popup, **Selected text** source | the selected text (editable) | the page URL |
-| Right-click with text selected | the selected text | the page URL, or the link URL if you right-clicked a link |
-| Right-click with nothing selected | the page title | the page URL, or the link URL if you right-clicked a link |
+| Right-click on selected text | the selected text | the page URL |
 
 The page title and selected text are only ever sent to the app on your own computer.
 
